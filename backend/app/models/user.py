@@ -33,3 +33,9 @@ class User(Base):
     rooms = relationship("Room", back_populates="owner")
     
     tenants = relationship("Tenant")
+
+    refresh_tokens = relationship(
+        "RefreshToken",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )

@@ -61,14 +61,25 @@ class Allocation(Base):
         default="active"
     )
 
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid,
+        ForeignKey("tenants.id"),
+        nullable=False
+    )
+
+    initial_meter_reading: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False
+    )
+
+    final_meter_reading: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True
+    )
+
     room = relationship(
         "Room",
         back_populates="allocations"
-    )
-
-    members = relationship(
-        "AllocationMember",
-        back_populates="allocation"
     )
 
     tenant = relationship(
@@ -83,5 +94,7 @@ class Allocation(Base):
 
     deposit_transactions = relationship(
         "DepositTransaction",
-        back_populates="allocation"
+        back_populates="allocation",
+        cascade="all, delete-orphan"
     )
+    
