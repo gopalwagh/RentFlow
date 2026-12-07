@@ -9,7 +9,6 @@ from sqlalchemy import (
     Numeric,
     Date,
     Uuid,
-    UniqueConstraint,
     Integer
 )
 
@@ -52,10 +51,6 @@ class Allocation(Base):
         Numeric(10, 2)
     )
 
-    deposit_amount: Mapped[Decimal] = mapped_column(
-        Numeric(10, 2)
-    )
-
     status: Mapped[str] = mapped_column(
         String(20),
         default="active"
@@ -92,9 +87,4 @@ class Allocation(Base):
         back_populates="allocation"
     )
 
-    deposit_transactions = relationship(
-        "DepositTransaction",
-        back_populates="allocation",
-        cascade="all, delete-orphan"
-    )
     
