@@ -12,7 +12,6 @@ import Tenants from "./pages/Tenants";
 import Allocations from "./pages/Allocations";
 import Invoices from "./pages/Invoices";
 import Payments from "./pages/Payments";
-import Deposits from "./pages/Deposits";
 import MoveOut from "./pages/MoveOut";
 
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -38,7 +37,6 @@ function App() {
           <Route path="/allocations" element={<Allocations />} />
           <Route path="/invoices" element={<Invoices />} />
           <Route path="/payments" element={<Payments />} />
-          <Route path="/deposits" element={<Deposits />} />
           <Route path="/move-out" element={<MoveOut />} />
         </Route>
       </Routes>
