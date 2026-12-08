@@ -1,9 +1,11 @@
 
 import os
 import logging
+import hmac
+import hashlib
 
-from fastapi import APIRouter, Request, Query, HTTPException
-from fastapi.responses import PlainTextResponse
+from fastapi import APIRouter, Request, Query, HTTPException, Header
+from fastapi.responses import PlainTextResponse,JSONResponse
 
 router = APIRouter(
     prefix="/webhooks",
@@ -36,16 +38,60 @@ def verify_whatsapp_webhook(
         detail="Webhook verification failed"
     )
 
-
 @router.post("/whatsapp")
-async def receive_whatsapp_webhook(request: Request):
-    payload = await request.json()
-
-    logger.info(
-        "WhatsApp webhook event received"
+async def receive_whatsapp_webhook(
+    request: Request,
+    signature: str | None = Header(
+        default=None,
+        alias="X-Hub-Signature-256"
     )
+):
+    app_secret = os.getenv("WHATSAPP_APP_SECRET")
 
-    # Delivery status and message handling
-    # will be implemented in the next step.
+    if not app_secret:
+        raise HTTPException(
+            status_code=500,
+            detail="Webhook secret is not configured"
+        )
 
-    return {"status": "received"}
+    if not signature or not signature.startswith("sha256="):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid webhook signature"
+        )
+
+    body = await request.body()
+
+    expected_signature = hmac.new(
+        app_secret.encode("utf-8"),
+        body,
+        hashlib.sha256
+    ).hexdigest()
+
+    received_signature = signature.removeprefix("sha256=")
+
+    if not hmac.compare_digest(
+        expected_signature,
+        received_signature
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Webhook signature verification failed"
+        )
+
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid JSON payload"
+        )
+
+    logger.info("Verified WhatsApp webhook event received")
+
+    # Event processing will be implemented next.
+
+    return JSONResponse(
+        content={"status": "received"},
+        status_code=200
+    )
