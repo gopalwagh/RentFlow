@@ -5,7 +5,6 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-
 class PaymentCreate(BaseModel):
     invoice_id: UUID
 
@@ -33,5 +32,14 @@ class PaymentResponse(BaseModel):
     payment_method: str
     paid_at: datetime
     notes: str | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PaymentResult(BaseModel):
+    payment: PaymentResponse
+    paid_amount: Decimal
+    remaining_amount: Decimal
+    invoice_status: str
 
     model_config = ConfigDict(from_attributes=True)
