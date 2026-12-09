@@ -1,8 +1,8 @@
-
+import os
 from fastapi import FastAPI, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-
+from dotenv import load_dotenv
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import get_db
@@ -27,17 +27,21 @@ from app.core.exception_handlers import (
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+load_dotenv()
+frontend_url = os.getenv("FRONTEND_URL")
+
+origins = [
+    "http://localhost:5173",
+]
+
+if frontend_url:
+    origins.append(frontend_url.rstrip("/"))
+  
 app = FastAPI(
     title="Rental Management API",
     description="Backend API for managing rental properties",
     version="1.0.0"
 )
-
-
-origins = [
-    "http://localhost:3000",
-    "http://localhost:5173",
-]
 
 app.add_middleware(
     CORSMiddleware,
