@@ -1,15 +1,9 @@
-
 import { useState } from "react";
 import { GoogleLogin } from "@react-oauth/google";
 import { Navigate } from "react-router-dom";
-import {
-  Building2,
-  ShieldCheck,
-  ArrowRight,
-  KeyRound,
-} from "lucide-react";
+import { Building2, ShieldCheck, ArrowRight, KeyRound } from "lucide-react";
 
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../Context/AuthContext";
 
 function Login() {
   const { loginWithGoogle, user, loading } = useAuth();
@@ -43,8 +37,7 @@ function Login() {
       await loginWithGoogle(credentialResponse.credential);
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-        "Unable to sign in. Please try again."
+        err.response?.data?.message || "Unable to sign in. Please try again.",
       );
     } finally {
       setSubmitting(false);
@@ -54,10 +47,8 @@ function Login() {
   return (
     <div className="min-h-screen bg-slate-50 p-4 md:p-8">
       <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl overflow-hidden rounded-3xl bg-white shadow-xl lg:grid-cols-2">
-
         {/* Left section */}
         <div className="relative hidden flex-col justify-between overflow-hidden bg-[#102B5C] p-12 text-white lg:flex">
-
           <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-500/20 blur-3xl" />
           <div className="absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl" />
 
@@ -68,9 +59,7 @@ function Login() {
 
             <div>
               <h1 className="text-2xl font-bold">RentFlow</h1>
-              <p className="text-xs text-blue-200">
-                Smart Rental Management
-              </p>
+              <p className="text-xs text-blue-200">Smart Rental Management</p>
             </div>
           </div>
 
@@ -84,8 +73,8 @@ function Login() {
             </h2>
 
             <p className="mt-6 max-w-md text-lg leading-8 text-blue-100">
-              Manage rooms, tenants, allocations, invoices and
-              payments from one simple dashboard.
+              Manage rooms, tenants, allocations, invoices and payments from one
+              simple dashboard.
             </p>
 
             <div className="mt-10 space-y-4 text-sm text-blue-100">
@@ -110,7 +99,6 @@ function Login() {
         {/* Right section */}
         <div className="flex items-center justify-center px-6 py-12 sm:px-12">
           <div className="w-full max-w-md">
-
             <div className="mb-10 lg:hidden">
               <div className="flex items-center gap-3 text-blue-900">
                 <Building2 size={30} />
@@ -181,16 +169,16 @@ function Login() {
                   </p>
 
                   <p className="mt-1 text-xs leading-5 text-slate-500">
-                    Secure Google authentication with protected
-                    session management.
+                    Secure Google authentication with protected session
+                    management.
                   </p>
                 </div>
               </div>
             </div>
 
             <p className="mt-8 text-center text-xs text-slate-400">
-              By continuing, you agree to our Terms of Service
-              and Privacy Policy.
+              By continuing, you agree to our Terms of Service and Privacy
+              Policy.
             </p>
           </div>
         </div>
