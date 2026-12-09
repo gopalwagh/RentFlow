@@ -28,7 +28,7 @@ from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 load_dotenv()
-frontend_url = os.getenv("FRONTEND_URL")
+frontend_url = os.getenv("VITE_FRONTEND_URL")
 
 origins = [
     "http://localhost:5173",
@@ -36,7 +36,7 @@ origins = [
 
 if frontend_url:
     origins.append(frontend_url.rstrip("/"))
-  
+
 app = FastAPI(
     title="Rental Management API",
     description="Backend API for managing rental properties",
