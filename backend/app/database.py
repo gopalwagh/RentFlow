@@ -1,12 +1,10 @@
-import os
+
 import ssl
-from dotenv import load_dotenv
+from app.core.config import settings
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
-load_dotenv()
-
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = settings.DATABASE_URL
 
 if not DATABASE_URL:
     raise ValueError("DATABASE_URL is missing in .env file")
@@ -18,7 +16,9 @@ engine = create_engine(
     DATABASE_URL,
     connect_args={
         "ssl_context": ssl_context
-    }
+    },
+    pool_pre_ping=True,
+    pool_recycle=300
 )
 
 SessionLocal = sessionmaker(
@@ -27,10 +27,8 @@ SessionLocal = sessionmaker(
     autocommit=False
 )
 
-
 class Base(DeclarativeBase):
     pass
-
 
 def get_db():
     db = SessionLocal()

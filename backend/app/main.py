@@ -1,11 +1,12 @@
-import os
+
 from fastapi import FastAPI, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-from dotenv import load_dotenv
+
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import get_db
+from app.core.config import settings
 
 from app.routes.auth import router as auth_router
 from app.routes.room import router as room_router
@@ -14,7 +15,6 @@ from app.routes.allocation import router as allocation_router
 from app.routes.invoice import router as invoice_router
 from app.routes.payment import router as payment_router
 from app.routes.dashboard import router as dashboard_router
-from app.routes.webhooks import router as webhook_router
 
 from app.core.exceptions import AppException
 from app.core.exception_handlers import (
@@ -27,8 +27,7 @@ from app.core.exception_handlers import (
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-load_dotenv()
-frontend_url = os.getenv("VITE_FRONTEND_URL")
+frontend_url = settings.VITE_FRONTEND_URL
 
 origins = [
     "http://localhost:5173",
@@ -99,4 +98,3 @@ app.include_router(allocation_router)
 app.include_router(invoice_router)
 app.include_router(payment_router)
 app.include_router(dashboard_router)
-app.include_router(webhook_router)

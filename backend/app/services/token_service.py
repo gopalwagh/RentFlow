@@ -1,30 +1,26 @@
 
-import os
+import jwt
 import uuid
 import hashlib
 import secrets
 
 from datetime import datetime, timedelta, timezone
+from app.core.config import settings
 
-import jwt
-from dotenv import load_dotenv
 
-load_dotenv()
-
-JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
-JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
+JWT_SECRET_KEY = settings.JWT_SECRET_KEY
+JWT_ALGORITHM = settings.JWT_ALGORITHM
 
 if not JWT_SECRET_KEY:
     raise ValueError("JWT_SECRET_KEY is missing")
 
 ACCESS_TOKEN_EXPIRE_MINUTES = int(
-    os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "15")
+    settings.ACCESS_TOKEN_EXPIRE_MINUTES
 )
 
 REFRESH_TOKEN_EXPIRE_DAYS = int(
-    os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "30")
+    settings.REFRESH_TOKEN_EXPIRE_DAYS
 )
-
 
 def create_access_token(user_id: str) -> tuple[str, int]:
     expires_in = ACCESS_TOKEN_EXPIRE_MINUTES * 60

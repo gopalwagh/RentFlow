@@ -1,8 +1,9 @@
 
 import uuid
 from uuid import UUID
+import logging
 from math import ceil
-from datetime import timedelta
+from datetime import timedelta, date
 from decimal import Decimal, ROUND_HALF_UP
 
 from fastapi import APIRouter, Depends, status, Query
@@ -26,9 +27,13 @@ from app.schemas.invoice import InvoiceResponse
 
 from app.utils.billing import get_billing_period, get_cycle_number
 
+from app.services.whatsapp_service import send_allocation_confirmation
+
 from app.core.exceptions import NotFoundException, ConflictException, AppException
 
 router = APIRouter(prefix="/allocations", tags=["Allocations"])
+
+logger = logging.getLogger(__name__)
 
 @router.post(
     "/",
@@ -86,6 +91,28 @@ def create_allocation(
     db.add(allocation)
     db.commit()
     db.refresh(allocation)
+
+    # Send WhatsApp allocation confirmation
+    try:
+        result = send_allocation_confirmation(
+            phone= tenant.phone,
+            tenant_name=tenant.name,
+            room_name=room.name,
+            monthly_rent=allocation.rent_snapshot,
+            move_in_date= allocation.start_date.strftime("%d-%m-%Y"),
+            initial_meter_reading= allocation.initial_meter_reading
+
+        )
+        if not result["success"]:
+            logger.warning(
+                "Allocation WhatsApp notification failed: %s",
+                result.get("message")
+            )
+
+    except Exception:
+        logger.exception(
+            "Unexpected error while sending allocation WhatsApp notification"
+        )
 
     return APIResponse(
         success=True,

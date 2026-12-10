@@ -1,3 +1,4 @@
+import logging
 from uuid import UUID
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
@@ -12,6 +13,7 @@ from app.models.allocation import Allocation
 from app.models.room import Room
 from app.models.invoice import Invoice
 from app.models.payment import Payment
+from app.models.tenant import Tenant
 
 from app.schemas.invoice import InvoiceCreate, InvoiceResponse, InvoiceDetailResponse
 from app.schemas.common import APIResponse, PaginatedData
@@ -26,7 +28,9 @@ from app.utils.billing import (
     get_billing_period,
     get_cycle_number,
 )
+from app.services.whatsapp_service import send_invoice_generated
 
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/invoices", tags=["Invoices"])
 
@@ -168,6 +172,46 @@ def create_invoice(
     db.add(invoice)
     db.commit()
     db.refresh(invoice)
+
+    #Invoice se Allocation
+    allocation = db.query(Allocation).filter(
+        Allocation.id == invoice.allocation_id
+    ).first()
+
+    #Allocation se tenat tak
+    tenant = db.query(Tenant).filter(
+        Tenant.id == allocation.tenant_id,
+        Tenant.owner_id == current_user.id
+    ).first()
+
+    #Allocation se room tak
+    room = db.query(Room).filter(
+        Room.id == allocation.room_id,
+        Room.owner_id == current_user.id
+    ).first()
+
+    try:
+        result = send_invoice_generated(
+            phone=tenant.phone,
+            tenant_name=tenant.name,
+            invoice_month=invoice.billing_start.strftime("%B %Y"),
+            room_name=room.name,
+            rent_amount=invoice.rent_amount,
+            electricity_charges=invoice.electricity_amount,
+            total_amount=invoice.total_amount,
+            due_date=invoice.due_date.strftime("%d-%m-%Y")
+        )
+
+        if not result["success"]:
+            logger.warning(
+                "Invoice WhatsApp notification failed: %s",
+                result.get("message")
+            )
+
+    except Exception:
+        logger.exception(
+            "Unexpected error while sending invoice WhatsApp notification"
+        )
 
     return APIResponse(
         success=True,
