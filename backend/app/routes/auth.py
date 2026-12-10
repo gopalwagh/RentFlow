@@ -1,5 +1,4 @@
 
-import os
 import uuid
 import hashlib
 
@@ -25,10 +24,11 @@ from app.core.exceptions import (
     UnauthorizedException,
     ConflictException,
 )
+from app.core.config import settings
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-is_production = os.getenv("ENVIRONMENT", "development") == "production"
+is_production = settings.ENVIRONMENT
 
 @router.post("/google", response_model=APIResponse[TokenResponse])
 def google_login(
@@ -90,7 +90,7 @@ def google_login(
     db.commit()
 
     # 6. Set refresh token in HttpOnly cookie
-    is_production = os.getenv("ENVIRONMENT") == "production"
+    is_production = settings.ENVIRONMENT == "production"
 
     response.set_cookie(
         key="refresh_token",
@@ -160,7 +160,7 @@ def refresh_access_token(
 
     db.commit()
 
-    is_production = os.getenv("ENVIRONMENT", "development") == "production"
+    is_production = settings.ENVIRONMENT == "production"
 
     # 6. Set new refresh token cookie
     response.set_cookie(

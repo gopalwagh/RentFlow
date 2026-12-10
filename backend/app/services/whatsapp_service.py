@@ -1,7 +1,7 @@
 
-import os
 import logging
 import requests
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -16,7 +16,7 @@ def send_whatsapp_message(
     Common function to send an approved WhatsApp template.
     """
 
-    api_key = os.getenv("FAST2SMS_API_KEY")
+    api_key = settings.FAST2SMS_API_KEY
 
     if not api_key:
         logger.error("Fast2SMS API key is missing")
@@ -112,7 +112,7 @@ def send_allocation_confirmation(
     move_in_date,
     initial_meter_reading
 ):
-    message_id = os.getenv("WHATSAPP_ALLOCATION_MESSAGE_ID")
+    message_id = settings.WHATSAPP_ALLOCATION_MESSAGE_ID
 
     variables = [
         tenant_name,
@@ -136,7 +136,7 @@ def send_invoice_generated(
     total_amount,
     due_date
 ):
-    message_id = os.getenv("WHATSAPP_INVOICE_MESSAGE_ID")
+    message_id = settings.WHATSAPP_INVOICE_MESSAGE_ID
 
     variables = [
         tenant_name,
@@ -159,7 +159,7 @@ def send_payment_received(
     payment_received,
     remaining_balance
 ):
-    message_id = os.getenv("WHATSAPP_PAYMENT_MESSAGE_ID")
+    message_id = settings.WHATSAPP_PAYMENT_MESSAGE_ID
 
     variables = [
         tenant_name,
@@ -180,7 +180,7 @@ def send_due_reminder(
     outstanding_amount,
     due_date
 ):
-    message_id = os.getenv("WHATSAPP_DUE_REMINDER_MESSAGE_ID")
+    message_id = settings.WHATSAPP_DUE_REMINDER_MESSAGE_ID
 
     variables = [
         tenant_name,
