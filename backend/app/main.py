@@ -14,7 +14,6 @@ from app.routes.allocation import router as allocation_router
 from app.routes.invoice import router as invoice_router
 from app.routes.payment import router as payment_router
 from app.routes.dashboard import router as dashboard_router
-from app.routes.webhooks import router as webhook_router
 
 from app.core.exceptions import AppException
 from app.core.exception_handlers import (
@@ -99,4 +98,3 @@ app.include_router(allocation_router)
 app.include_router(invoice_router)
 app.include_router(payment_router)
 app.include_router(dashboard_router)
-app.include_router(webhook_router)

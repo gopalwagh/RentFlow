@@ -1,4 +1,4 @@
-
+import logging
 from decimal import Decimal
 from uuid import UUID
 
@@ -13,6 +13,7 @@ from app.models.payment import Payment
 from app.models.invoice import Invoice
 from app.models.allocation import Allocation
 from app.models.room import Room
+from app.models.tenant import Tenant
 
 from app.schemas.payment import PaymentCreate
 from app.schemas.payment import PaymentResponse
@@ -24,10 +25,11 @@ from app.core.exceptions import (
     ConflictException,
     AppException,
 )
-
+from app.services.whatsapp_service import send_payment_received
 
 router = APIRouter(prefix="/payments", tags=["Payments"])
 
+logger = logging.getLogger(__name__)
 
 @router.post(
     "/",
@@ -98,6 +100,37 @@ def create_payment(
     db.commit()
     db.refresh(payment)
 
+    try:
+        allocation = db.query(Allocation).filter(
+            Allocation.id == invoice.allocation_id,
+
+        ).first()
+
+        # Allocation -> Tenant
+        tenant = db.query(Tenant).filter(
+            Tenant.id == allocation.tenant_id,
+            Tenant.owner_id == current_user.id
+        ).first()
+
+        result = send_payment_received(
+            phone= tenant.phone,
+            tenant_name=tenant.name,
+            invoice_month=invoice.billing_start.strftime("%B %Y"),
+            payment_received=payment.amount,
+            remaining_balance=new_remaining_amount
+        )
+
+        if not result["success"]:
+            logger.warning(
+                "Payment WhatsApp notification failed: %s",
+                result.get("message")
+            )
+
+    except Exception:
+        logger.exception(
+            "Unexpected error while sending payment WhatsApp notification"
+        )
+        
     return APIResponse(
         success=True,
         message="Payment recorded successfully",

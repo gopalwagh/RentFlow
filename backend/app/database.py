@@ -18,7 +18,9 @@ engine = create_engine(
     DATABASE_URL,
     connect_args={
         "ssl_context": ssl_context
-    }
+    },
+    pool_pre_ping=True,
+    pool_recycle=300
 )
 
 SessionLocal = sessionmaker(
