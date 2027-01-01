@@ -355,26 +355,35 @@ export default function Invoices() {
     .reduce((sum, invoice) => sum + Number(invoice.total_amount), 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col justify-between gap-4 rounded-2xl border border-sky-100 bg-gradient-to-r from-white via-sky-50/70 to-blue-50/60 p-5 shadow-[0_2px_10px_-3px_rgba(37,99,235,0.06)] sm:flex-row sm:items-center sm:px-6"
+      >
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Invoices
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <div className="flex items-center gap-2.5">
+            <div className="rounded-xl bg-blue-600 p-2 text-white shadow-sm shadow-blue-600/25">
+              <FileText size={20} />
+            </div>
+            <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+              Invoices
+            </h1>
+          </div>
+          <p className="mt-1.5 text-sm text-slate-500">
             Generate and manage monthly tenant bills.
           </p>
         </div>
 
         <button
           onClick={() => setShowCreate(true)}
-          className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
+          className="flex items-center justify-center gap-2 self-start rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.98] sm:self-auto"
         >
           <Plus size={18} />
           Generate Invoice
         </button>
-      </div>
+      </motion.div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -398,11 +407,11 @@ export default function Invoices() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row">
+      <div className="flex flex-col gap-3 rounded-2xl border border-sky-100/90 bg-white p-4 shadow-2xs sm:flex-row">
         <div className="relative flex-1">
           <Search
             size={18}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-400"
           />
           <input
             value={search}
@@ -425,7 +434,7 @@ export default function Invoices() {
 
         <button
           onClick={fetchInvoices}
-          className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-slate-600 hover:bg-slate-50"
+          className="flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-sky-50"
         >
           <RefreshCw size={16} />
           Refresh
@@ -473,68 +482,116 @@ export default function Invoices() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[750px] text-left">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-                <tr>
-                  <th className="px-5 py-4">Tenant / Room</th>
-                  <th className="px-5 py-4">Billing Period</th>
-                  <th className="px-5 py-4">Due Date</th>
-                  <th className="px-5 py-4">Amount</th>
-                  <th className="px-5 py-4">Status</th>
-                  <th className="px-5 py-4">Action</th>
-                </tr>
-              </thead>
+          <>
+            {/* Mobile Card List */}
+            <div className="divide-y divide-slate-100 md:hidden">
+              {filteredInvoices.map((invoice) => {
+                const allocation = allocationMap[invoice.allocation_id];
+                const room = roomMap[allocation?.room_id];
 
-              <tbody className="divide-y divide-slate-100">
-                {filteredInvoices.map((invoice) => {
-                  const allocation = allocationMap[invoice.allocation_id];
-                  const room = roomMap[allocation?.room_id];
-
-                  return (
-                    <tr key={invoice.id} className="hover:bg-slate-50">
-                      <td className="px-5 py-4">
-                        <p className="font-semibold text-slate-800">
+                return (
+                  <div key={invoice.id} className="space-y-2.5 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="font-bold text-slate-900">
                           {allocation?.tenant?.name || "Tenant"}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="text-xs font-medium text-slate-500">
                           {room?.name || "Room"}
                         </p>
-                      </td>
+                      </div>
+                      <StatusBadge status={invoice.status} />
+                    </div>
 
-                      <td className="px-5 py-4 text-sm text-slate-600">
-                        {formatDate(invoice.billing_start)}
-                        {" – "}
+                    <div className="flex items-center justify-between text-xs text-slate-500">
+                      <span>
+                        {formatDate(invoice.billing_start)} –{" "}
                         {formatDate(invoice.billing_end)}
-                      </td>
+                      </span>
+                      <span>Due {formatDate(invoice.due_date)}</span>
+                    </div>
 
-                      <td className="px-5 py-4 text-sm text-slate-600">
-                        {formatDate(invoice.due_date)}
-                      </td>
-
-                      <td className="px-5 py-4 text-sm font-semibold text-slate-800">
+                    <div className="flex items-center justify-between pt-1">
+                      <p className="text-base font-extrabold text-slate-900">
                         {currency(invoice.total_amount)}
-                      </td>
+                      </p>
+                      <button
+                        onClick={() => handleView(invoice.id)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-sky-50/70 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-sky-100"
+                      >
+                        <Eye size={14} />
+                        Details
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
 
-                      <td className="px-5 py-4">
-                        <StatusBadge status={invoice.status} />
-                      </td>
+            {/* Desktop Table */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[750px] text-left">
+                <thead className="bg-slate-50/80 text-xs uppercase text-slate-500">
+                  <tr>
+                    <th className="px-5 py-4">Tenant / Room</th>
+                    <th className="px-5 py-4">Billing Period</th>
+                    <th className="px-5 py-4">Due Date</th>
+                    <th className="px-5 py-4">Amount</th>
+                    <th className="px-5 py-4">Status</th>
+                    <th className="px-5 py-4">Action</th>
+                  </tr>
+                </thead>
 
-                      <td className="px-5 py-4">
-                        <button
-                          onClick={() => handleView(invoice.id)}
-                          className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
-                          title="View invoice"
-                        >
-                          <Eye size={17} />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredInvoices.map((invoice) => {
+                    const allocation = allocationMap[invoice.allocation_id];
+                    const room = roomMap[allocation?.room_id];
+
+                    return (
+                      <tr key={invoice.id} className="hover:bg-sky-50/40">
+                        <td className="px-5 py-4">
+                          <p className="font-semibold text-slate-800">
+                            {allocation?.tenant?.name || "Tenant"}
+                          </p>
+                          <p className="mt-1 text-xs text-slate-500">
+                            {room?.name || "Room"}
+                          </p>
+                        </td>
+
+                        <td className="px-5 py-4 text-sm text-slate-600">
+                          {formatDate(invoice.billing_start)}
+                          {" – "}
+                          {formatDate(invoice.billing_end)}
+                        </td>
+
+                        <td className="px-5 py-4 text-sm text-slate-600">
+                          {formatDate(invoice.due_date)}
+                        </td>
+
+                        <td className="px-5 py-4 text-sm font-semibold text-slate-800">
+                          {currency(invoice.total_amount)}
+                        </td>
+
+                        <td className="px-5 py-4">
+                          <StatusBadge status={invoice.status} />
+                        </td>
+
+                        <td className="px-5 py-4">
+                          <button
+                            onClick={() => handleView(invoice.id)}
+                            className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                            title="View invoice"
+                          >
+                            <Eye size={17} />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {/* Pagination */}
@@ -630,9 +687,9 @@ export default function Invoices() {
                     />
                   </div>
 
-                  <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
-                    <h3 className="mb-3 flex items-center gap-2 font-semibold text-indigo-900">
-                      <Zap size={17} />
+                  <div className="rounded-xl border border-sky-100 bg-sky-50/70 p-4">
+                    <h3 className="mb-3 flex items-center gap-2 font-semibold text-blue-900">
+                      <Zap size={17} className="text-blue-600" />
                       Electricity Reading
                     </h3>
 
@@ -654,7 +711,7 @@ export default function Invoices() {
                       />
                     </Field>
 
-                    <p className="mt-2 text-xs text-indigo-700">
+                    <p className="mt-2 text-xs text-blue-700">
                       Previous reading is taken from the latest invoice.
                       For the first invoice, the allocation's initial
                       meter reading is used.
@@ -806,9 +863,9 @@ export default function Invoices() {
               />
             </div>
 
-            <div className="rounded-xl bg-indigo-50 p-4">
-              <p className="text-sm text-indigo-700">Total Amount</p>
-              <p className="mt-1 text-2xl font-bold text-indigo-900">
+            <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
+              <p className="text-sm text-blue-700">Total Amount</p>
+              <p className="mt-1 text-2xl font-bold text-blue-900">
                 {currency(selectedInvoice.total_amount)}
               </p>
             </div>
@@ -868,13 +925,13 @@ export default function Invoices() {
 
 function StatCard({ title, value, icon }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5">
-      <div className="rounded-xl bg-indigo-50 p-3 text-indigo-600">
+    <div className="flex items-center gap-4 rounded-2xl border border-sky-100/90 bg-white p-5 shadow-[0_2px_12px_-3px_rgba(14,116,244,0.06)]">
+      <div className="rounded-xl bg-blue-50 p-3 text-blue-600 ring-1 ring-blue-100">
         {icon}
       </div>
       <div>
         <p className="text-sm text-slate-500">{title}</p>
-        <p className="mt-1 text-xl font-bold text-slate-900">{value}</p>
+        <p className="mt-1 text-xl font-extrabold text-slate-900">{value}</p>
       </div>
     </div>
   );
@@ -924,7 +981,7 @@ function SubmitButton({ loading, disabled, children }) {
     <button
       type="submit"
       disabled={loading || disabled}
-      className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+      className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
     >
       {loading && <Loader2 size={16} className="animate-spin" />}
       {children}

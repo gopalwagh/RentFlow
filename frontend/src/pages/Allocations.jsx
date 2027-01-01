@@ -252,26 +252,35 @@ export default function Allocations() {
   ).length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col justify-between gap-4 rounded-2xl border border-sky-100 bg-gradient-to-r from-white via-sky-50/70 to-blue-50/60 p-5 shadow-[0_2px_10px_-3px_rgba(37,99,235,0.06)] sm:flex-row sm:items-center sm:px-6"
+      >
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Allocations
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <div className="flex items-center gap-2.5">
+            <div className="rounded-xl bg-blue-600 p-2 text-white shadow-sm shadow-blue-600/25">
+              <Users size={20} />
+            </div>
+            <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+              Allocations
+            </h1>
+          </div>
+          <p className="mt-1.5 text-sm text-slate-500">
             Manage tenant room allocations and move-outs.
           </p>
         </div>
 
         <button
           onClick={() => setShowCreate(true)}
-          className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
+          className="flex items-center justify-center gap-2 self-start rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.98] sm:self-auto"
         >
           <Plus size={18} />
           New Allocation
         </button>
-      </div>
+      </motion.div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -293,24 +302,24 @@ export default function Allocations() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row">
+      <div className="flex flex-col gap-3 rounded-2xl border border-sky-100/90 bg-white p-4 shadow-2xs sm:flex-row">
         <div className="relative flex-1">
           <Search
             size={18}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-400"
           />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search tenant or room..."
-            className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-4 outline-none focus:border-indigo-500"
+            className="input pl-10"
           />
         </div>
 
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="rounded-xl border border-slate-200 px-4 py-2.5 outline-none focus:border-indigo-500"
+          className="input sm:w-44"
         >
           <option value="all">All Allocations</option>
           <option value="active">Active</option>
@@ -319,7 +328,7 @@ export default function Allocations() {
 
         <button
           onClick={fetchAllocations}
-          className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-slate-600 hover:bg-slate-50"
+          className="flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-sky-50"
         >
           <RefreshCw size={16} />
           Refresh
@@ -382,7 +391,7 @@ export default function Allocations() {
                     className="flex flex-col justify-between gap-4 p-5 transition hover:bg-slate-50 sm:flex-row sm:items-center"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100">
                         <Users size={22} />
                       </div>
 
@@ -776,13 +785,13 @@ export default function Allocations() {
 
 function StatCard({ title, value, icon }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5">
-      <div className="rounded-xl bg-indigo-50 p-3 text-indigo-600">
+    <div className="flex items-center gap-4 rounded-2xl border border-sky-100/90 bg-white p-5 shadow-[0_2px_12px_-3px_rgba(14,116,244,0.06)]">
+      <div className="rounded-xl bg-blue-50 p-3 text-blue-600 ring-1 ring-blue-100">
         {icon}
       </div>
       <div>
         <p className="text-sm text-slate-500">{title}</p>
-        <p className="mt-1 text-2xl font-bold text-slate-900">{value}</p>
+        <p className="mt-1 text-2xl font-extrabold text-slate-900">{value}</p>
       </div>
     </div>
   );
@@ -813,7 +822,7 @@ function SubmitButton({ loading, children }) {
     <button
       type="submit"
       disabled={loading}
-      className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
     >
       {loading && <Loader2 size={16} className="animate-spin" />}
       {children}

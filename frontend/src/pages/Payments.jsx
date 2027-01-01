@@ -240,7 +240,7 @@ export default function Payments() {
       label: "Total invoices",
       value: stats.total,
       icon: Receipt,
-      color: "bg-indigo-50 text-indigo-600",
+      color: "bg-blue-50 text-blue-600 ring-1 ring-blue-100",
     },
     {
       label: "Unpaid invoices",
@@ -263,17 +263,23 @@ export default function Payments() {
   ];
 
   return (
-    <div className="min-h-screen space-y-7 bg-slate-50/60 p-4 sm:p-6 lg:p-8">
+    <div className="space-y-6 pb-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col justify-between gap-4 rounded-2xl border border-sky-100 bg-gradient-to-r from-white via-sky-50/70 to-blue-50/60 p-5 shadow-[0_2px_10px_-3px_rgba(37,99,235,0.06)] sm:flex-row sm:items-center sm:px-6"
+      >
         <div>
-          <p className="text-sm font-medium text-indigo-600">
-            FINANCIAL MANAGEMENT
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Payments
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <div className="flex items-center gap-2.5">
+            <div className="rounded-xl bg-blue-600 p-2 text-white shadow-sm shadow-blue-600/25">
+              <CreditCard size={20} />
+            </div>
+            <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+              Payments
+            </h1>
+          </div>
+          <p className="mt-1.5 text-sm text-slate-500">
             Record payments and manage invoice collections.
           </p>
         </div>
@@ -281,15 +287,15 @@ export default function Payments() {
         <button
           onClick={loadData}
           disabled={loading}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 shadow-xs transition hover:border-blue-300 hover:bg-sky-50 disabled:opacity-50 sm:self-auto"
         >
-          <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+          <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
           Refresh
         </button>
-      </div>
+      </motion.div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {statCards.map((stat, index) => {
           const Icon = stat.icon;
 
@@ -299,18 +305,20 @@ export default function Payments() {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.06 }}
-              className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-sky-100/90 bg-white p-4 shadow-[0_2px_12px_-3px_rgba(14,116,244,0.06)] sm:p-5"
             >
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-slate-500">{stat.label}</p>
-                  <h2 className="mt-2 text-2xl font-bold text-slate-900">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-slate-500 sm:text-sm">
+                    {stat.label}
+                  </p>
+                  <h2 className="mt-1.5 text-xl font-extrabold text-slate-900 sm:mt-2 sm:text-2xl">
                     {stat.value}
                   </h2>
                 </div>
 
-                <div className={`rounded-xl p-3 ${stat.color}`}>
-                  <Icon size={21} />
+                <div className={`shrink-0 rounded-xl p-2.5 sm:p-3 ${stat.color}`}>
+                  <Icon size={20} />
                 </div>
               </div>
             </motion.div>
@@ -319,15 +327,17 @@ export default function Payments() {
       </div>
 
       {/* Total billed */}
-      <div className="rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-600 to-violet-600 p-6 text-white shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-white/15 p-3">
-            <IndianRupee size={23} />
+      <div className="rounded-2xl border border-blue-900/10 bg-gradient-to-r from-[#0B1F44] via-[#102B5C] to-blue-700 p-5 text-white shadow-md sm:p-6">
+        <div className="flex items-center gap-3.5">
+          <div className="rounded-xl bg-white/15 p-3 backdrop-blur-sm">
+            <IndianRupee size={22} />
           </div>
 
           <div>
-            <p className="text-sm text-indigo-100">Total invoice value</p>
-            <h2 className="mt-1 text-3xl font-bold">
+            <p className="text-xs font-medium uppercase tracking-wider text-sky-200">
+              Total invoice value
+            </p>
+            <h2 className="mt-1 text-2xl font-extrabold sm:text-3xl">
               {currency(stats.billed)}
             </h2>
           </div>
@@ -335,11 +345,11 @@ export default function Payments() {
       </div>
 
       {/* Invoice list */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-        <div className="flex flex-col gap-4 border-b border-slate-100 p-5 lg:flex-row lg:items-center lg:justify-between">
+      <section className="overflow-hidden rounded-2xl border border-sky-100/90 bg-white shadow-[0_2px_12px_-3px_rgba(14,116,244,0.06)]">
+        <div className="flex flex-col gap-4 border-b border-sky-100/80 p-5 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="font-bold text-slate-900">Invoice payments</h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
               Select an invoice to record a payment.
             </p>
           </div>
@@ -348,20 +358,20 @@ export default function Payments() {
             <div className="relative">
               <Search
                 size={17}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-400"
               />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search room or tenant..."
-                className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 sm:w-64"
+                className="input pl-10 sm:w-64"
               />
             </div>
 
             <select
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-400"
+              className="input sm:w-44"
             >
               <option value="all">All invoices</option>
               <option value="unpaid">Unpaid</option>
@@ -398,85 +408,146 @@ export default function Payments() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                <tr>
-                  <th className="px-5 py-4">Invoice / Room</th>
-                  <th className="px-5 py-4">Billing period</th>
-                  <th className="px-5 py-4">Total amount</th>
-                  <th className="px-5 py-4">Due date</th>
-                  <th className="px-5 py-4">Status</th>
-                  <th className="px-5 py-4 text-right">Action</th>
-                </tr>
-              </thead>
+          <>
+            {/* Mobile Card List */}
+            <div className="divide-y divide-slate-100 md:hidden">
+              {filteredInvoices.map((invoice) => {
+                const details = invoiceDetails(invoice);
+                const status = getStatus(invoice);
 
-              <tbody className="divide-y divide-slate-100">
-                {filteredInvoices.map((invoice, index) => {
-                  const details = invoiceDetails(invoice);
-                  const status = getStatus(invoice);
-
-                  return (
-                    <motion.tr
-                      key={invoice.id}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: index * 0.025 }}
-                      className="transition hover:bg-slate-50/70"
-                    >
-                      <td className="px-5 py-4">
-                        <p className="font-semibold text-slate-800">
+                return (
+                  <div key={invoice.id} className="space-y-3 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="font-bold text-slate-900">
                           {details.roomName}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="text-xs font-medium text-slate-500">
                           {details.tenantName}
                         </p>
-                      </td>
+                      </div>
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${
+                          statusStyle[status] || "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        {status}
+                      </span>
+                    </div>
 
-                      <td className="px-5 py-4 text-sm text-slate-600">
+                    <div className="flex items-center justify-between text-xs text-slate-500">
+                      <span>
                         {formatDate(invoice.billing_start)} –{" "}
                         {formatDate(invoice.billing_end)}
-                      </td>
+                      </span>
+                      <span>Due {formatDate(invoice.due_date)}</span>
+                    </div>
 
-                      <td className="px-5 py-4 font-semibold text-slate-800">
+                    <div className="flex items-center justify-between pt-1">
+                      <p className="text-base font-extrabold text-slate-900">
                         {currency(invoice.total_amount)}
-                      </td>
+                      </p>
 
-                      <td className="px-5 py-4 text-sm text-slate-600">
-                        {formatDate(invoice.due_date)}
-                      </td>
-
-                      <td className="px-5 py-4">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                            statusStyle[status] || "bg-slate-100 text-slate-600"
-                          }`}
+                      {status !== "paid" ? (
+                        <button
+                          onClick={() => openPaymentModal(invoice)}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-700"
                         >
-                          {status}
+                          <Plus size={14} />
+                          Record payment
+                        </button>
+                      ) : (
+                        <span className="text-xs font-semibold text-emerald-600">
+                          Fully paid
                         </span>
-                      </td>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
 
-                      <td className="px-5 py-4 text-right">
-                        {status !== "paid" ? (
-                          <button
-                            onClick={() => openPaymentModal(invoice)}
-                            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700"
+            {/* Desktop Table */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[760px] text-left">
+                <thead className="bg-slate-50/80 text-xs uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th className="px-5 py-4">Invoice / Room</th>
+                    <th className="px-5 py-4">Billing period</th>
+                    <th className="px-5 py-4">Total amount</th>
+                    <th className="px-5 py-4">Due date</th>
+                    <th className="px-5 py-4">Status</th>
+                    <th className="px-5 py-4 text-right">Action</th>
+                  </tr>
+                </thead>
+
+                <tbody className="divide-y divide-slate-100">
+                  {filteredInvoices.map((invoice, index) => {
+                    const details = invoiceDetails(invoice);
+                    const status = getStatus(invoice);
+
+                    return (
+                      <motion.tr
+                        key={invoice.id}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: index * 0.025 }}
+                        className="transition hover:bg-sky-50/40"
+                      >
+                        <td className="px-5 py-4">
+                          <p className="font-semibold text-slate-800">
+                            {details.roomName}
+                          </p>
+                          <p className="mt-1 text-xs text-slate-500">
+                            {details.tenantName}
+                          </p>
+                        </td>
+
+                        <td className="px-5 py-4 text-sm text-slate-600">
+                          {formatDate(invoice.billing_start)} –{" "}
+                          {formatDate(invoice.billing_end)}
+                        </td>
+
+                        <td className="px-5 py-4 font-semibold text-slate-800">
+                          {currency(invoice.total_amount)}
+                        </td>
+
+                        <td className="px-5 py-4 text-sm text-slate-600">
+                          {formatDate(invoice.due_date)}
+                        </td>
+
+                        <td className="px-5 py-4">
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+                              statusStyle[status] || "bg-slate-100 text-slate-600"
+                            }`}
                           >
-                            <Plus size={14} />
-                            Record payment
-                          </button>
-                        ) : (
-                          <span className="text-xs font-medium text-emerald-600">
-                            Fully paid
+                            {status}
                           </span>
-                        )}
-                      </td>
-                    </motion.tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        </td>
+
+                        <td className="px-5 py-4 text-right">
+                          {status !== "paid" ? (
+                            <button
+                              onClick={() => openPaymentModal(invoice)}
+                              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+                            >
+                              <Plus size={14} />
+                              Record payment
+                            </button>
+                          ) : (
+                            <span className="text-xs font-medium text-emerald-600">
+                              Fully paid
+                            </span>
+                          )}
+                        </td>
+                      </motion.tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 
@@ -545,7 +616,7 @@ export default function Payments() {
 
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-500">Invoice status</span>
-                      <strong className="capitalize text-indigo-600">
+                      <strong className="capitalize text-blue-600">
                         {paymentResult.invoice_status}
                       </strong>
                     </div>
@@ -553,7 +624,7 @@ export default function Payments() {
 
                   <button
                     onClick={closeModal}
-                    className="mt-6 w-full rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
+                    className="mt-6 w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white hover:bg-blue-700"
                   >
                     Done
                   </button>
@@ -561,8 +632,8 @@ export default function Payments() {
               ) : (
                 <form onSubmit={handlePayment} className="space-y-5 p-5">
                   {selectedInvoiceData && (
-                    <div className="rounded-xl bg-indigo-50 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+                    <div className="rounded-xl border border-sky-100 bg-sky-50/70 p-4">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">
                         Selected invoice
                       </p>
 
@@ -574,7 +645,7 @@ export default function Payments() {
                         Due date: {formatDate(selectedInvoiceData.due_date)}
                       </p>
 
-                      <p className="mt-3 text-xl font-bold text-indigo-700">
+                      <p className="mt-3 text-xl font-bold text-blue-700">
                         {currency(selectedInvoiceData.total_amount)}
                       </p>
                     </div>
@@ -593,7 +664,7 @@ export default function Payments() {
                       value={amount}
                       onChange={(e) => setAmount(e.target.value)}
                       placeholder="Enter amount"
-                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+                      className="input py-3"
                     />
                   </div>
 
@@ -605,7 +676,7 @@ export default function Payments() {
                     <select
                       value={paymentMethod}
                       onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-400"
+                      className="input py-3"
                     >
                       <option value="cash">Cash</option>
                       <option value="upi">UPI</option>
@@ -626,7 +697,7 @@ export default function Payments() {
                       rows={3}
                       maxLength={255}
                       placeholder="Add payment reference or notes..."
-                      className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-indigo-400"
+                      className="input resize-none py-3"
                     />
                   </div>
 
@@ -635,7 +706,7 @@ export default function Payments() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
                   >
                     {submitting ? (
                       <>

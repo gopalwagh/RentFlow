@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Area,
@@ -29,9 +30,14 @@ import {
   CalendarDays,
   Receipt,
   Activity,
+  ClipboardList,
+  FileText,
+  Sparkles,
 } from "lucide-react";
 
 import { getDashboard } from "../api.js";
+import PropertyBuilding3D from "../components/threeD/PropertyBuilding3D";
+import TiltCard3D from "../components/threeD/TiltCard3D";
 
 // ---------- Helpers ----------
 
@@ -61,12 +67,12 @@ const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.06 },
+    transition: { staggerChildren: 0.05 },
   },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 0, y: 14 },
   visible: {
     opacity: 1,
     y: 0,
@@ -78,58 +84,56 @@ const itemVariants = {
 
 function StatCard({ title, value, subtitle, icon: Icon, color }) {
   return (
-    <motion.div
-      variants={itemVariants}
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.2 }}
-      className="group relative overflow-hidden rounded-2xl border border-sky-100/90 bg-white p-5 shadow-[0_2px_12px_-3px_rgba(14,116,244,0.07)] transition-all duration-300 hover:border-blue-300 hover:shadow-[0_12px_24px_-8px_rgba(37,99,235,0.16)]"
-    >
-      {/* Subtle decorative glow */}
-      <div
-        className={`pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full opacity-[0.12] blur-2xl transition-opacity duration-300 group-hover:opacity-25 ${color.bg}`}
-      />
+    <motion.div variants={itemVariants}>
+      <TiltCard3D
+        maxTilt={5}
+        className="group relative h-full overflow-hidden rounded-2xl border border-sky-100/90 bg-white p-4 shadow-[0_2px_12px_-3px_rgba(14,116,244,0.07)] transition-all duration-300 hover:border-blue-300 hover:shadow-[0_14px_26px_-8px_rgba(37,99,235,0.18)] sm:p-5"
+      >
+        <div
+          className={`pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full opacity-[0.12] blur-2xl transition-opacity duration-300 group-hover:opacity-25 ${color.bg}`}
+        />
 
-      <div className="relative flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate text-xs font-semibold uppercase tracking-wider text-slate-500">
-            {title}
-          </p>
+        <div className="relative flex items-start justify-between gap-2.5">
+          <div className="min-w-0">
+            <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:text-xs">
+              {title}
+            </p>
 
-          <h3 className="mt-2.5 truncate text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[26px]">
-            {value}
-          </h3>
+            <h3 className="mt-2 truncate text-lg font-extrabold tracking-tight text-slate-900 sm:mt-2.5 sm:text-2xl">
+              {value}
+            </h3>
 
-          <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-            <span className={`h-1.5 w-1.5 rounded-full ${color.dot}`} />
-            {subtitle}
-          </p>
+            <p className="mt-1.5 flex items-center gap-1.5 truncate text-[11px] font-medium text-slate-500 sm:mt-2 sm:text-xs">
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${color.dot}`} />
+              <span className="truncate">{subtitle}</span>
+            </p>
+          </div>
+
+          <div
+            className={`shrink-0 rounded-xl p-2.5 ring-1 ring-inset transition-transform duration-300 group-hover:scale-105 sm:p-3 ${color.icon}`}
+          >
+            <Icon size={19} strokeWidth={2.1} />
+          </div>
         </div>
 
         <div
-          className={`shrink-0 rounded-xl p-3 ring-1 ring-inset transition-transform duration-300 group-hover:scale-105 ${color.icon}`}
-        >
-          <Icon size={21} strokeWidth={2.1} />
-        </div>
-      </div>
-
-      {/* Bottom accent bar */}
-      <div
-        className={`absolute bottom-0 left-0 h-1 w-0 ${color.bar} transition-all duration-300 group-hover:w-full`}
-      />
+          className={`absolute bottom-0 left-0 h-1 w-0 ${color.bar} transition-all duration-300 group-hover:w-full`}
+        />
+      </TiltCard3D>
     </motion.div>
   );
 }
 
 function SkeletonCard() {
   return (
-    <div className="animate-pulse rounded-2xl border border-sky-100 bg-white p-5 shadow-sm">
+    <div className="animate-pulse rounded-2xl border border-sky-100 bg-white p-4 shadow-sm sm:p-5">
       <div className="flex items-start justify-between">
         <div className="space-y-3">
-          <div className="h-3.5 w-24 rounded-md bg-sky-100/80" />
-          <div className="h-7 w-32 rounded-md bg-slate-200/80" />
-          <div className="h-3 w-28 rounded-md bg-slate-100" />
+          <div className="h-3.5 w-20 rounded-md bg-sky-100/80" />
+          <div className="h-6 w-24 rounded-md bg-slate-200/80 sm:h-7 sm:w-32" />
+          <div className="h-3 w-24 rounded-md bg-slate-100" />
         </div>
-        <div className="h-11 w-11 rounded-xl bg-sky-50" />
+        <div className="h-10 w-10 rounded-xl bg-sky-50" />
       </div>
     </div>
   );
@@ -171,21 +175,37 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
-    fetchDashboard();
+    let active = true;
+    getDashboard()
+      .then((data) => {
+        if (active) {
+          setDashboard(data);
+          setError("");
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setError(
+            err.response?.data?.message ||
+              "Unable to load dashboard. Please try again."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (loading) {
     return (
-      <div className="space-y-6 pb-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="animate-pulse space-y-2">
-            <div className="h-7 w-44 rounded-lg bg-sky-100" />
-            <div className="h-4 w-64 rounded-md bg-slate-100" />
-          </div>
-          <div className="h-10 w-28 animate-pulse rounded-xl bg-sky-100" />
-        </div>
+      <div className="space-y-6 pb-4">
+        <div className="h-64 animate-pulse rounded-3xl bg-[#0B1F44]/15" />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <SkeletonCard key={i} />
           ))}
@@ -237,7 +257,7 @@ export default function Dashboard() {
     {
       title: "Total Rooms",
       value: formatNumber(stats.total_rooms),
-      subtitle: "Total registered rooms",
+      subtitle: "Registered rooms",
       icon: BedDouble,
       color: {
         bg: "bg-blue-500",
@@ -247,7 +267,7 @@ export default function Dashboard() {
       },
     },
     {
-      title: "Occupied Rooms",
+      title: "Occupied",
       value: formatNumber(stats.occupied_rooms),
       subtitle: "Currently occupied",
       icon: Users,
@@ -259,9 +279,9 @@ export default function Dashboard() {
       },
     },
     {
-      title: "Vacant Rooms",
+      title: "Vacant",
       value: formatNumber(stats.vacant_rooms),
-      subtitle: "Available for tenants",
+      subtitle: "Ready for tenants",
       icon: DoorOpen,
       color: {
         bg: "bg-sky-500",
@@ -271,9 +291,9 @@ export default function Dashboard() {
       },
     },
     {
-      title: "Maintenance Rooms",
+      title: "Maintenance",
       value: formatNumber(stats.maintenance_rooms),
-      subtitle: "Under maintenance",
+      subtitle: "Under service",
       icon: Wrench,
       color: {
         bg: "bg-amber-500",
@@ -295,7 +315,7 @@ export default function Dashboard() {
       },
     },
     {
-      title: "Total Collected",
+      title: "Collected",
       value: currency(stats.total_collected),
       subtitle: "Payments received",
       icon: Wallet,
@@ -307,7 +327,7 @@ export default function Dashboard() {
       },
     },
     {
-      title: "Pending Amount",
+      title: "Pending Dues",
       value: currency(stats.pending_amount),
       subtitle: "Outstanding amount",
       icon: Clock,
@@ -319,9 +339,9 @@ export default function Dashboard() {
       },
     },
     {
-      title: "Electricity Units",
+      title: "Electricity",
       value: `${formatNumber(stats.total_electricity_units)} kWh`,
-      subtitle: "Total recorded consumption",
+      subtitle: "Total recorded usage",
       icon: Zap,
       color: {
         bg: "bg-cyan-500",
@@ -358,6 +378,13 @@ export default function Dashboard() {
       ? Math.round((stats.occupied_rooms / stats.total_rooms) * 100)
       : 0;
 
+  const quickActions = [
+    { label: "Rooms", to: "/rooms", icon: DoorOpen },
+    { label: "Allocations", to: "/allocations", icon: ClipboardList },
+    { label: "Invoices", to: "/invoices", icon: FileText },
+    { label: "Payments", to: "/payments", icon: CreditCard },
+  ];
+
   // ---------- UI ----------
 
   return (
@@ -365,43 +392,102 @@ export default function Dashboard() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="space-y-6 pb-8"
+      className="space-y-6 pb-4"
     >
-      {/* Header Banner */}
-      <motion.div
+      {/* 3D Live Property Twin Hero */}
+      <motion.section
         variants={itemVariants}
-        className="flex flex-col justify-between gap-4 rounded-2xl border border-sky-100 bg-gradient-to-r from-white via-sky-50/70 to-blue-50/60 p-5 shadow-[0_2px_10px_-3px_rgba(37,99,235,0.06)] sm:flex-row sm:items-center sm:px-6"
+        className="relative overflow-hidden rounded-3xl border border-blue-900/20 bg-gradient-to-br from-[#081736] via-[#0E2759] to-[#163B82] p-5 text-white shadow-[0_18px_45px_-15px_rgba(15,23,42,0.45)] sm:p-7"
       >
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-              Dashboard
-            </h1>
-            <span className="rounded-full bg-blue-100/80 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
-              Live Overview
-            </span>
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-10 h-64 w-64 rounded-full bg-blue-500/25 blur-3xl" />
+
+        <div className="relative z-10 grid items-center gap-6 lg:grid-cols-12">
+          {/* Left Overview & Actions */}
+          <div className="lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-300/25 bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-200">
+                <Sparkles size={13} />
+                Live Property Command Center
+              </span>
+
+              <button
+                onClick={fetchDashboard}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-white/20 active:scale-[0.98]"
+              >
+                <RefreshCw size={14} />
+                Refresh
+              </button>
+            </div>
+
+            <h2 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Your building at{" "}
+              <span className="text-cyan-300">{occupancyPercentage}%</span>{" "}
+              occupancy
+            </h2>
+
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-sky-100/80">
+              Interact with your 3D property twin on the right—window lights
+              automatically mirror your live occupied, vacant, and maintenance
+              rooms.
+            </p>
+
+            {/* Occupancy progress bar */}
+            <div className="mt-5 max-w-md">
+              <div className="mb-1.5 flex justify-between text-xs font-semibold text-sky-200">
+                <span>
+                  {stats.occupied_rooms} of {stats.total_rooms} rooms occupied
+                </span>
+                <span>{stats.vacant_rooms} available</span>
+              </div>
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 transition-all duration-700"
+                  style={{ width: `${occupancyPercentage}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Quick action pills */}
+            <div className="mt-6 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
+              {quickActions.map((action) => {
+                const Icon = action.icon;
+                return (
+                  <Link
+                    key={action.to}
+                    to={action.to}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-md transition hover:border-cyan-300/40 hover:bg-white/20 sm:text-sm"
+                  >
+                    <Icon size={15} className="text-cyan-300" />
+                    {action.label}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
 
-          <p className="mt-1 text-sm text-slate-500">
-            Here&apos;s a real-time overview of your rental property performance.
-          </p>
+          {/* Right Live 3D Building */}
+          <div className="lg:col-span-5">
+            <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#06132E]/65 backdrop-blur-md">
+              <PropertyBuilding3D
+                occupiedRooms={stats.occupied_rooms}
+                vacantRooms={stats.vacant_rooms}
+                maintenanceRooms={stats.maintenance_rooms}
+                totalRooms={stats.total_rooms}
+                heightClass="h-[225px] sm:h-[260px]"
+                badgeText="Live 3D Property Twin"
+              />
+            </div>
+          </div>
         </div>
-
-        <button
-          onClick={fetchDashboard}
-          className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 shadow-sm transition-all hover:border-blue-300 hover:bg-blue-600 hover:text-white active:scale-[0.98] sm:self-auto"
-        >
-          <RefreshCw size={15} />
-          Refresh
-        </button>
-      </motion.div>
+      </motion.section>
 
       {/* Stat Cards */}
       <motion.div
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
       >
         {statCards.map((stat) => (
           <StatCard key={stat.title} {...stat} />
@@ -430,7 +516,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="h-60 w-full">
+          <div className="h-56 w-full sm:h-60">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={financialData}
@@ -504,13 +590,13 @@ export default function Dashboard() {
             </ResponsiveContainer>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3.5">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
                 <ArrowUpRight size={15} />
                 Collected
               </div>
-              <p className="mt-1 text-base font-extrabold text-slate-900">
+              <p className="mt-1 truncate text-sm font-extrabold text-slate-900 sm:text-base">
                 {currency(stats.total_collected)}
               </p>
             </div>
@@ -520,7 +606,7 @@ export default function Dashboard() {
                 <ArrowDownRight size={15} />
                 Pending
               </div>
-              <p className="mt-1 text-base font-extrabold text-slate-900">
+              <p className="mt-1 truncate text-sm font-extrabold text-slate-900 sm:text-base">
                 {currency(stats.pending_amount)}
               </p>
             </div>
@@ -653,53 +739,83 @@ export default function Dashboard() {
           {recent_payments.length === 0 ? (
             <EmptyState message="No payments recorded yet." />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[440px] text-left">
-                <thead className="bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <tr>
-                    <th className="px-5 py-3">Payment</th>
-                    <th className="px-5 py-3">Method</th>
-                    <th className="px-5 py-3">Date</th>
-                    <th className="px-5 py-3 text-right">Amount</th>
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-slate-100">
-                  {recent_payments.map((payment) => (
-                    <tr
-                      key={payment.id}
-                      className="transition-colors hover:bg-sky-50/50"
-                    >
-                      <td className="px-5 py-3.5">
-                        <div className="flex items-center gap-2.5">
-                          <div className="rounded-lg bg-emerald-50 p-2 text-emerald-600 ring-1 ring-emerald-100">
-                            <Receipt size={15} />
-                          </div>
-
-                          <span className="text-sm font-semibold text-slate-800">
-                            Payment
-                          </span>
-                        </div>
-                      </td>
-
-                      <td className="px-5 py-3.5">
-                        <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium capitalize text-slate-600">
+            <>
+              {/* Mobile card list */}
+              <div className="divide-y divide-slate-100 sm:hidden">
+                {recent_payments.map((payment) => (
+                  <div
+                    key={payment.id}
+                    className="flex items-center justify-between gap-3 px-4 py-3.5"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="rounded-lg bg-emerald-50 p-2 text-emerald-600 ring-1 ring-emerald-100">
+                        <Receipt size={15} />
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold capitalize text-slate-800">
                           {payment.payment_method.replaceAll("_", " ")}
-                        </span>
-                      </td>
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {formatDate(payment.paid_at)}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-sm font-bold text-emerald-600">
+                      {currency(payment.amount)}
+                    </p>
+                  </div>
+                ))}
+              </div>
 
-                      <td className="px-5 py-3.5 text-sm text-slate-500">
-                        {formatDate(payment.paid_at)}
-                      </td>
-
-                      <td className="px-5 py-3.5 text-right text-sm font-bold text-emerald-600">
-                        {currency(payment.amount)}
-                      </td>
+              {/* Desktop table */}
+              <div className="hidden overflow-x-auto sm:block">
+                <table className="w-full text-left">
+                  <thead className="bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                      <th className="px-5 py-3">Payment</th>
+                      <th className="px-5 py-3">Method</th>
+                      <th className="px-5 py-3">Date</th>
+                      <th className="px-5 py-3 text-right">Amount</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+
+                  <tbody className="divide-y divide-slate-100">
+                    {recent_payments.map((payment) => (
+                      <tr
+                        key={payment.id}
+                        className="transition-colors hover:bg-sky-50/50"
+                      >
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center gap-2.5">
+                            <div className="rounded-lg bg-emerald-50 p-2 text-emerald-600 ring-1 ring-emerald-100">
+                              <Receipt size={15} />
+                            </div>
+
+                            <span className="text-sm font-semibold text-slate-800">
+                              Payment
+                            </span>
+                          </div>
+                        </td>
+
+                        <td className="px-5 py-3.5">
+                          <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium capitalize text-slate-600">
+                            {payment.payment_method.replaceAll("_", " ")}
+                          </span>
+                        </td>
+
+                        <td className="px-5 py-3.5 text-sm text-slate-500">
+                          {formatDate(payment.paid_at)}
+                        </td>
+
+                        <td className="px-5 py-3.5 text-right text-sm font-bold text-emerald-600">
+                          {currency(payment.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </motion.div>
 
@@ -733,7 +849,7 @@ export default function Dashboard() {
                   initial={{ opacity: 0, x: 10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.06 }}
-                  className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-sky-50/50"
+                  className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-sky-50/50 sm:px-5"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-sm font-bold text-white shadow-sm shadow-blue-500/20">
